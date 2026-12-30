@@ -338,6 +338,9 @@ jobs:
           RAM_TARGET: ${{ inputs.ram }}
           USES_SEED: ${{ steps.refs.outputs.uses_seed }}
         run: |
+          grep -rn "XNU_ARCH_STRING\|ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG" ../UniXNU/ || true
+          find ../UniXNU -name "build-xnu*.sh" -exec sed -i '' 's/ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG="[^"]*"/ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG="armv8.1-a"/g' {} 
+          
           if [ -z "$UNIXNU_LAB_PASSWORD" ]; then
             export UNIXNU_LAB_PASSWORD="password"
             echo "::warning::UNIXNU_LAB_PASSWORD is not set; using public default password 'password' for user 'unixnu'. Change it after first login!"
