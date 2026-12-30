@@ -338,7 +338,7 @@ jobs:
           RAM_TARGET: ${{ inputs.ram }}
           USES_SEED: ${{ steps.refs.outputs.uses_seed }}
         run: |
-          
+         python3 -c "p='../UniXNU/scripts/build-xnu-4k-baseline.sh'; s=open(p).read(); s=s.replace('XNU_ARCH_STRING=\${UNIXNU_XNU_ARCH:-arm64}', 'XNU_ARCH_STRING=arm64e').replace('ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=\"\$XNU_ARCH_STRING\"', 'ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64e'); open(p,'w').write(s); print('patched:', [l for l in s.splitlines() if 'ARCH_STRING' in l])"
           if [ -z "$UNIXNU_LAB_PASSWORD" ]; then
             export UNIXNU_LAB_PASSWORD="password"
             echo "::warning::UNIXNU_LAB_PASSWORD is not set; using public default password 'password' for user 'unixnu'. Change it after first login!"
