@@ -327,6 +327,7 @@ jobs:
       - name: package
         working-directory: device
         env:
+          XNU_ARCH_STRING: armv8.1-a
           UNIXNU_UNIQUE_CHIP_ID: ${{ steps.seed-key.outputs.seed }}
           UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
           UNIXNU_DATA_GIB: ${{ inputs.data_size_gib }}
