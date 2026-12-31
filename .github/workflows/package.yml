@@ -338,7 +338,7 @@ jobs:
           RAM_TARGET: ${{ inputs.ram }}
           USES_SEED: ${{ steps.refs.outputs.uses_seed }}
         run: |
-          python3 -c "p='../UniXNU/scripts/build-xnu-4k-baseline.sh'; s=open(p).read(); s=s.replace('XNU_ARCH_STRING=\${UNIXNU_XNU_ARCH:-arm64}', 'XNU_ARCH_STRING=arm64e').replace('ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=\"\$XNU_ARCH_STRING\"', 'ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64e').replace('CFLAGS_EXTRA=\"\$EXTRA_CFLAGS\"', 'CFLAGS_EXTRA=\"\$EXTRA_CFLAGS -march=armv8.1-a\"'); dump='nl -ba .cache/xnu-work/osfmk/kern/sched_clutch.c | sed -n \"5440,5466p\" || true\nmake -C .cache/xnu-work'; s=s.replace('make -C .cache/xnu-work', dump, 1); open(p,'w').write(s); print('ok')"
+          python3 -c "p='../UniXNU/scripts/build-xnu-4k-baseline.sh'; s=open(p).read(); dump='nl -ba .cache/xnu-work/osfmk/kern/sched_clutch.c | sed -n \"5435,5466p\" > \"\$ROOT/logs/sched_clutch_lines.log\" 2>&1 || true\nmake -C .cache/xnu-work'; s=s.replace('make -C .cache/xnu-work', dump, 1); open(p,'w').write(s); print('ok')"
           if [ -z "$UNIXNU_LAB_PASSWORD" ]; then
             export UNIXNU_LAB_PASSWORD="password"
             echo "::warning::UNIXNU_LAB_PASSWORD is not set; using public default password 'password' for user 'unixnu'. Change it after first login!"
@@ -385,3 +385,10 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/payload/payload.img
             ${{ steps.refs.outputs.work_dir }}/kernel/kernel.macho
             ${{ steps.refs.outputs.work_dir }}/package.manifest.json
+            - name: failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          retention-days: 7
+          path: ${{ steps.refs.outputs.work_dir }}/logs/*.log
